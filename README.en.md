@@ -280,11 +280,9 @@ following, email **335509995@qq.com**:
 - **Hosted (SaaS) partnership** — channel/reseller arrangements once the hosted
   edition is available.
 
-## Contributing & Security
+## Contributing
 
 - Contribution guide: [CONTRIBUTING.md](CONTRIBUTING.md).
-- Report security vulnerabilities privately per [SECURITY.md](SECURITY.md) —
-  do **not** open a public issue.
 
 ---
 

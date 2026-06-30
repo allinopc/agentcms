@@ -228,10 +228,9 @@ docker compose -p agentcms-e2e -f docker-compose.prod.yml -f docker-compose.e2e.
 - **OEM / 贴牌**：白标分发、二次销售。
 - **托管版（SaaS）合作**：等托管版上线后的渠道、代理、分成合作。
 
-## 贡献与安全
+## 贡献
 
 - 贡献指南见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-- 安全漏洞请按 [SECURITY.md](SECURITY.md) 私下上报，**勿**公开提 issue。
 
 ---
 
