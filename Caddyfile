@@ -1,0 +1,26 @@
+# AgentCMS reverse proxy + admin SPA host.
+# {$SITE_ADDRESS} drives auto-HTTPS: a real domain (e.g. cms.example.com) gets a
+# Let's Encrypt cert automatically; ":80" serves plain HTTP for local/staging.
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	# Backend API + locally-stored media → server container.
+	@backend path /api/* /media/*
+	handle @backend {
+		reverse_proxy server:3000
+	}
+
+	# Everything else is the admin SPA; fall back to index.html for client routes.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

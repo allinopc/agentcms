@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: agentcms
+          POSTGRES_PASSWORD: agentcms
+          POSTGRES_DB: agentcms_test
+        ports:
+          - 5432:5432
+        # Wait until Postgres is accepting connections before the job runs.
+        options: >-
+          --health-cmd "pg_isready -U agentcms"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # The config loader resolves TEST_DATABASE_URL under NODE_ENV=test and
+      # asserts it contains "test" so the suite can never hit a real database.
+      TEST_DATABASE_URL: postgres://agentcms:agentcms@localhost:5432/agentcms_test
+      DATABASE_URL: postgres://agentcms:agentcms@localhost:5432/agentcms_test
+      REDIS_URL: redis://localhost:6379
+      # CI-only throwaway secrets; production injects real ones.
+      JWT_SECRET: ci-jwt-secret-not-for-production
+      REFRESH_TOKEN_SECRET: ci-refresh-secret-not-for-production
+      API_KEY_SALT: ci-api-key-salt-not-for-production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm -r build
+
+      # Integration tests need the schema in place; migrate the test DB first.
+      - name: Migrate test database
+        run: pnpm --filter @agentcms/server db:migrate
+        env:
+          NODE_ENV: test
+
+      - name: Test
+        run: pnpm -r test
+        env:
+          NODE_ENV: test

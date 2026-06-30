@@ -1,0 +1,13 @@
+# Keep build context small and avoid leaking local artifacts/secrets.
+**/node_modules
+**/dist
+**/.turbo
+**/.cache
+**/coverage
+**/*.tsbuildinfo
+.git
+.env
+.env.*
+!.env.example
+var/
+*.log

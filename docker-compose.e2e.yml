@@ -1,0 +1,15 @@
+# E2E isolation override — throwaway smoke-test stack under a separate compose
+# project (agentcms-e2e), sharing nothing with the live stack. Publishes the
+# server on host :3030 so a host-side Vite/Playwright run can proxy to it, and
+# remaps caddy off the live 80/443. Tear down with `down -v` when done.
+services:
+  server:
+    ports:
+      - '127.0.0.1:3030:3000'
+    environment:
+      # Lift the brute-force login cap for the test suite only (prod stays 10).
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-100000}
+  caddy:
+    ports:
+      - '127.0.0.1:8088:80'
+      - '127.0.0.1:8443:443'

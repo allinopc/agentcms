@@ -1,0 +1,56 @@
+# Local development infrastructure for AgentCMS.
+# Brings up PostgreSQL and Redis. Application services run on the host via
+# `pnpm --filter server dev` / `pnpm --filter admin dev` in phase 1.
+#
+# Usage:
+#   docker-compose up -d            # start PostgreSQL + Redis
+#   docker-compose up -d postgres   # start PostgreSQL only
+#   docker-compose up -d redis      # start Redis only
+#   docker-compose down             # stop services (keeps volumes)
+#
+# Credentials and ports mirror the defaults in .env.example. Override via a
+# local .env file (docker compose reads it automatically).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agentcms-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agentcms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentcms}
+      POSTGRES_DB: ${POSTGRES_DB:-agentcms}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - agentcms-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Verify the server accepts connections for the configured user/db.
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-agentcms} -d ${POSTGRES_DB:-agentcms}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: agentcms-redis
+    restart: unless-stopped
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    volumes:
+      - agentcms-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  agentcms-postgres-data:
+  agentcms-redis-data:

@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.bak.*
+# Any .env variant (e.g. .env.e2e) holds real secrets — never commit; the
+# committed template is the explicit exception below.
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Test coverage
+coverage/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Drizzle local artifacts
+drizzle/meta/_journal.lock
+
+# Docker volumes (if mounted locally)
+.docker-data/
+
+ECC/
+
+# Playwright
+playwright-report/
+test-results/
+/packages/admin/playwright/.cache/
+.playwright-mcp/
+
+# Local DB backups — never commit (contains data)
+backup-*.sql
+backup-prod-*.sql
+*.sql.bak
+
+# AI / agent development artifacts — not part of the published project
+.claude/
+.codegraph/
+CLAUDE.md
+AGENTS.md
+memory-bank/

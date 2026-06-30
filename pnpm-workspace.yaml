@@ -1,0 +1,12 @@
+packages:
+  - 'packages/*'
+
+allowBuilds:
+  esbuild: true
+
+# Allow these dependencies to run install build scripts.
+onlyBuiltDependencies:
+  - esbuild
+
+# Do not re-run an implicit install before `pnpm exec` / `pnpm --filter run`.
+verifyDepsBeforeRun: false
